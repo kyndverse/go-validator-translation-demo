@@ -11,17 +11,15 @@ import (
 	id_translations "github.com/go-playground/validator/v10/translations/id"
 )
 
-// Validator wraps the go-playground/validator with Indonesian translations
 type Validator struct {
 	validate   *validator.Validate
 	translator ut.Translator
 	locale     string
 }
 
-// NewValidator creates a new validator instance with Indonesian translations
 func NewValidator() (*Validator, error) {
 	idLocale := id.New()
-	uni := ut.New(idLocale, idLocale) // (fallback, supported...)
+	uni := ut.New(idLocale, idLocale)
 	trans, found := uni.GetTranslator("id")
 	if !found {
 		return nil, errors.New("Indonesian translator not found")
@@ -29,7 +27,10 @@ func NewValidator() (*Validator, error) {
 
 	validate := validator.New()
 
-	// Pakai json tag sebagai nama field (bukan nama field Go)
+	if err := id_translations.RegisterDefaultTranslations(validate, trans); err != nil {
+		return nil, err
+	}
+
 	validate.RegisterTagNameFunc(func(f reflect.StructField) string {
 		name := strings.SplitN(f.Tag.Get("json"), ",", 2)[0]
 		if name == "-" {
@@ -38,7 +39,7 @@ func NewValidator() (*Validator, error) {
 		return name
 	})
 
-	// Register validation errors translation
+	// misal buat overide translation message
 	validate.RegisterTranslation("required", trans,
 		func(ut ut.Translator) error {
 			return ut.Add("required", "{0} tidak boleh kosong", true) // true = override
@@ -49,11 +50,6 @@ func NewValidator() (*Validator, error) {
 		},
 	)
 
-	// Daftarkan terjemahan bawaan
-	if err := id_translations.RegisterDefaultTranslations(validate, trans); err != nil {
-		return nil, err
-	}
-
 	return &Validator{
 		validate:   validate,
 		translator: trans,
@@ -61,7 +57,6 @@ func NewValidator() (*Validator, error) {
 	}, nil
 }
 
-// ValidateStruct validates a struct and returns translated errors
 func (v *Validator) ValidateStruct(user any) map[string]string {
 	if err := v.validate.Struct(user); err != nil {
 		return v.formatErrors(err)
@@ -79,7 +74,6 @@ func (v *Validator) formatErrors(err error) map[string]string {
 	return out
 }
 
-// GetLocale returns the current locale
 func (v *Validator) GetLocale() string {
 	return v.locale
 }
