@@ -1,0 +1,39 @@
+{{define "content"}}
+<h1>{{.Title}}</h1>
+
+<form action="{{.Action}}" method="{{.Method}}">
+	<div class="form-group">
+		<label for="name">Nama</label>
+		<div class="input-error">
+			<input type="text" id="name" name="name" value="{{.User.Name}}">
+			{{if .Errors.name}}
+				<div class="error">{{.Errors.name}}</div>
+			{{end}}
+		</div>
+	</div>
+
+	<div class="form-group">
+		<label for="email">Email</label>
+		<div class="input-error">
+			<input type="email" id="email" name="email" value="{{.User.Email}}">
+			{{if .Errors.email}}
+				<div class="error">{{.Errors.email}}</div>
+			{{end}}
+		</div>
+	</div>
+
+	<div class="form-group">
+		<label for="age">Usia</label>
+		<div class="input-error">
+			<input type="number" id="age" name="age" value="{{.User.Age}}">
+			{{if .Errors.age}}
+				<div class="error">{{.Errors.age}}</div>
+			{{end}}
+		</div>
+	</div>
+
+	<div class="form-group">
+		<button type="submit">Submit</button>
+	</div>
+</form>
+{{end}}
